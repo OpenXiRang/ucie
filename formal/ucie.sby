@@ -1,0 +1,15 @@
+[options]
+mode bmc
+depth 6
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal mkUcieFormalTop.v
+read -formal -sv ucie_props.sv
+prep -top ucie_props
+
+[files]
+build/mkUcieFormalTop.v
+ucie_props.sv

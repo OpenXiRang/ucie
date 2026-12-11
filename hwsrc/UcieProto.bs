@@ -1,0 +1,62 @@
+package UcieProto(
+  UcieLinkState(..),
+  ucieNextState,
+  ucieIsActive,
+  UcieHdr(..),
+  packUcieHdr,
+  unpackUcieHdr,
+  ucieCrcModel,
+  ucieComputeCrc32,
+  ucieVerifyCrc32
+) where
+
+import qualified Vector
+import Gf2
+
+data UcieLinkState = LsReset | LsSbInit | LsTrain | LsActive | LsRetrain
+  deriving (Bits, Eq, FShow)
+
+ucieNextState :: UcieLinkState -> Bool -> Bool -> Bool -> Bool -> UcieLinkState
+ucieNextState st sbDone trainDone alignDone retrainReq =
+  case st of
+    LsReset   -> if sbDone then LsSbInit else LsReset
+    LsSbInit  -> if trainDone then LsTrain else LsSbInit
+    LsTrain   -> if alignDone then LsActive else LsTrain
+    LsActive  -> if retrainReq then LsRetrain else LsActive
+    LsRetrain -> if trainDone then LsActive else LsRetrain
+
+ucieIsActive :: UcieLinkState -> Bool
+ucieIsActive st = st == LsActive
+
+struct UcieHdr =
+    rsvd   :: Bit 3
+    crc16  :: Bit 16
+    last   :: Bool
+    seqNum :: Bit 6
+    linkId :: Bit 2
+    vc     :: Bit 4
+  deriving (Bits, Eq, FShow)
+
+packUcieHdr :: UcieHdr -> Bit 32
+packUcieHdr = pack
+
+unpackUcieHdr :: Bit 32 -> UcieHdr
+unpackUcieHdr = unpack
+
+ucieCrcModel :: CrcModel 16
+ucieCrcModel = CrcModel {
+  poly   = 0x1021;
+  seed   = 0xFFFF;
+  refin  = False;
+  refout = False;
+  xorout = 0x0000
+}
+
+ucieComputeCrc32 :: Bit 32 -> Bit 16
+ucieComputeCrc32 payload =
+  let bytes :: Vector.Vector 4 (Bit 8)
+      bytes = unpack payload
+  in crcOf ucieCrcModel bytes
+
+ucieVerifyCrc32 :: Bit 32 -> Bit 16 -> Bool
+ucieVerifyCrc32 payload crc = ucieComputeCrc32 payload == crc
