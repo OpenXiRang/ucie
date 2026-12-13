@@ -2,19 +2,17 @@ name: ucie
 version: 0.1.0
 spec: '2.0'
 kind: library
+layer: L3a
 lang:
 - bh
 - bsv
 identity:
   slug: ucie-openxirang-bsv
   display_name: OpenXiRang L3a UCIe 2.0 Die-to-Die Protocol Codec
-  summary: Parameterized UCIe 2.0 D2D flit framing, GF(2) CRC-16 check, link training FSM, and D2DIf adapters on xrabi, xrchan, and xrmath.
+  summary: Parameterized UCIe 2.0 D2D flit framing, GF(2) CRC-16 check, link training
+    FSM, and D2DIf adapters on xrabi, xrchan, and xrmath.
   category: infrastructure
   maturity: formal
-deps:
-  xrabi: ^0.1
-  xrchan: ^0.1
-  xrmath: ^0.1
 params:
   fw:
     type: choice
@@ -32,3 +30,7 @@ test:
   noarea:
   - fw
   - vc
+deps:
+  xrabi: ^0.1
+  xrchan: ^0.1
+  xrmath: ^0.1
