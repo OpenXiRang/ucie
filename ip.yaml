@@ -34,6 +34,7 @@ deps:
   xrabi: ^0.1
   xrchan: ^0.1
   xrmath: ^0.1
+  xrphy: ^0.1
 sched:
   sigma:
     ctrl:
@@ -41,3 +42,5 @@ sched:
       req_to_rsp: false
       rdy_to_req: false
       rsp_to_req: false
+requires:
+- tech.phy.hard_serdes
